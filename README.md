@@ -6,7 +6,7 @@ reusable workflows.
 ## Supported interface
 
 Generated package repositories should call reusable workflows from
-[`eed_gha_workflows`](https://github.com/EED-Solutions/eed_gha_workflows).
+[`eed_reusable_workflows`](https://github.com/EED-Solutions/eed_reusable_workflows).
 Those workflows own job orchestration and pin the action versions they use.
 
 Composite actions in this repository are available for exceptional cases where
@@ -43,20 +43,21 @@ generated canary repository.
 ## Releasing actions
 
 Action versions are independent from reusable-workflow versions. Use immutable
-semantic-version tags without a `v` prefix. For example, `eed_gha_actions`
-version `1.0.0` may be consumed by `eed_gha_workflows` version `1.2.0`.
+semantic-version tags without a `v` prefix. The `eed_composite_actions`
+version `0.1.0` release may be consumed by a
+separately versioned `eed_reusable_workflows` release.
 
 1. Make and review changes; require the action repository's pull-request CI
    to pass. It invokes the actions from the current checkout, so the changed
    composite action code is exercised before it is tagged.
 2. Merge to `main` and verify CI passes there.
 3. If the action needs an independent downstream test, create an immutable
-   candidate tag (for example, `1.0.1-rc.1`) and test it before creating the
+   candidate tag (for example, `0.1.1-rc.1`) and test it before creating the
    stable action tag. Never move or reuse tags.
 4. Publish the stable action tag on the tested commit.
-5. Update the action pin in `eed_gha_workflows`. Release that workflow change
-   through its own candidate/canary process, then promote the stable workflow
-   tag.
+5. Update the action pin in `eed_reusable_workflows`. Release that workflow
+   change through its own candidate/canary process, then promote the stable
+   workflow tag.
 
 Workflow-only changes do not require a new action version or an action-pin
 change.
