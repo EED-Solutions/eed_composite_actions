@@ -1,0 +1,60 @@
+name: Run pytest with coverage
+description: Runs pytest with coverage using uv and a specified Python version.
+inputs:
+  package_name:
+    description: Python package name to measure coverage for
+    required: true
+  fail-under:
+    description: Coverage fail-under threshold
+    required: false
+    default: '90'
+  install_uv:
+    description: Whether to install uv before running tests
+    required: false
+    default: 'true'
+  checkout_code:
+    description: Whether to checkout the code before running tests
+    required: false
+    default: 'true'
+  install_dependencies:
+    description: Whether to install dependencies before running tests
+    required: false
+    default: 'true'
+  python_version:
+    description: Python version to use
+    required: true
+    default: ''
+  version-file:
+    description: File containing the uv version to install
+    required: false
+    default: '.python-version'
+runs:
+  using: composite
+  steps:
+    - name: Checkout code
+      if: ${{ inputs.checkout_code == 'true' }}
+      uses: actions/checkout@v6
+      with:
+        submodules: recursive
+    - name: Install uv
+      if: ${{ inputs.install_uv == 'true' }}
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        python-version: ${{ inputs.python_version }}
+        version-file: ${{ inputs.version-file }}
+        version: 0.10.12
+    - name: Install dependencies
+      if: ${{ inputs.install_dependencies == 'true' }}
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        uv sync
+    - name: Run pytest with coverage
+      shell: bash
+      env:
+        PACKAGE_NAME: ${{ inputs.package_name }}
+        FAIL_UNDER: ${{ inputs.fail-under }}
+      run: |
+        uv run --frozen pytest --cov="$PACKAGE_NAME" \
+          --cov-fail-under="$FAIL_UNDER" --cov-report=term-missing tests

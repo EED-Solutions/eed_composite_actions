@@ -1,0 +1,35 @@
+name: Run Ruff
+description: Runs Ruff using uv.
+inputs:
+  checkout_code:
+    description: Whether to checkout the code before running Ruff
+    required: false
+    default: 'true'
+  install_uv:
+    description: Whether to install uv before running Ruff
+    required: false
+    default: 'true'
+  set_up_ruff:
+    description: Whether to set up Ruff before running Ruff
+    required: false
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Checkout repository
+      if: ${{ inputs.checkout_code == 'true' }}
+      uses: actions/checkout@v6
+      with:
+        submodules: recursive
+    - name: Install uv
+      if: ${{ inputs.install_uv == 'true' }}
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        version: 0.10.12
+    - name: Set up Ruff
+      if: ${{ inputs.set_up_ruff == 'true' }}
+      uses: astral-sh/ruff-action@v4.1.0
+    - name: Run Ruff
+      shell: bash
+      run: uv run ruff check --output-format=github

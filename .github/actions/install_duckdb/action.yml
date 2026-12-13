@@ -1,0 +1,19 @@
+name: Install DuckDB
+description: Installs DuckDB using the opt-nc/setup-duckdb-action.
+inputs:
+  install_duckdb:
+    description: Whether to install DuckDB
+    required: false
+    default: 'true'
+  version:
+    description: DuckDB version to install
+    required: false
+    default: v1.5.1
+runs:
+  using: composite
+  steps:
+    - name: Install DuckDB
+      if: ${{ inputs.install_duckdb == 'true' }}
+      uses: opt-nc/setup-duckdb-action@v1.2.5
+      with:
+        version: ${{ inputs.version }}

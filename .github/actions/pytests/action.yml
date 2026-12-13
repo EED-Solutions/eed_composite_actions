@@ -1,0 +1,64 @@
+name: Run pytest
+description: Runs pytest using uv and a specified Python version.
+inputs:
+  python_version:
+    description: Python version to use
+    required: true
+    default: ''
+  version-file:
+    description: File containing the uv version to install
+    required: false
+    default: '.python-version'
+  checkout_code:
+    description: Whether to checkout the code before running tests
+    required: false
+    default: 'true'
+  install_uv:
+    description: Whether to install uv before running tests
+    required: false
+    default: 'true'
+  install_dependencies:
+    description: Whether to install dependencies before running tests
+    required: false
+    default: 'true'
+  encryption_password:
+    description: Encryption password for tests
+    required: false
+    default: ''
+  encryption_result:
+    description: Encryption result for tests
+    required: false
+    default: ''
+  encryption_salt:
+    description: Encryption salt for tests
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Checkout code
+      if: ${{ inputs.checkout_code == 'true' }}
+      uses: actions/checkout@v6
+      with:
+        submodules: recursive
+    - name: Install uv
+      if: ${{ inputs.install_uv == 'true' }}
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        python-version: ${{ inputs.python_version }}
+        version-file: ${{ inputs.version-file }}
+        version: 0.10.12
+    - name: Install dependencies
+      if: ${{ inputs.install_dependencies == 'true' }}
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        uv sync
+    - name: Run pytest
+      shell: bash
+      env:
+        ENCRYPTION_PASWORD: ${{ inputs.encryption_password }}
+        ENCRYPTION_RESULT: ${{ inputs.encryption_result }}
+        ENCRYPTION_SALT: ${{ inputs.encryption_salt }}
+      run: uv run --frozen pytest tests

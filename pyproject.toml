@@ -1,0 +1,27 @@
+[project]
+name = "eed-gha-actions-test-fixture"
+version = "0.1.0"
+description = "Test fixture for EED composite GitHub Actions"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "pyyaml>=6.0.2",
+    "ruff>=0.12.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]
+ignore = ["E501"]

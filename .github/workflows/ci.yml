@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Run Ruff action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run local Ruff action
+        uses: ./.github/actions/ruff
+  pytests:
+    name: Run pytest action (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Run local pytest action
+        uses: ./.github/actions/pytests
+        with:
+          python_version: ${{ matrix.python-version }}
+          version-file: ''
+  pytests-cov:
+    name: Run local coverage action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run local coverage action
+        uses: ./.github/actions/pytests_cov
+        with:
+          package_name: fixture_pkg
+          python_version: '3.13'
+          version-file: ''
