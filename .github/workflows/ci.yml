@@ -15,8 +15,12 @@ jobs:
     name: Run Ruff action
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
       - name: Run local Ruff action
         uses: ./.github/actions/ruff
+        with:
+          checkout_code: 'false'
   pytests:
     name: Run pytest action (${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -24,18 +28,24 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
       - name: Run local pytest action
         uses: ./.github/actions/pytests
         with:
           python_version: ${{ matrix.python-version }}
           version-file: ''
+          checkout_code: 'false'
   pytests-cov:
     name: Run local coverage action
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
       - name: Run local coverage action
         uses: ./.github/actions/pytests_cov
         with:
           package_name: fixture_pkg
           python_version: '3.13'
           version-file: ''
+          checkout_code: 'false'
