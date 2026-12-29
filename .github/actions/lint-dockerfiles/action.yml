@@ -1,0 +1,57 @@
+name: Lint Dockerfiles
+description: Lints Dockerfiles using hadolint.
+inputs:
+  checkout_code:
+    description: Whether to checkout the code before linting
+    required: false
+    default: 'true'
+  install_hadolint:
+    description: Whether to install hadolint before linting
+    required: false
+    default: 'true'
+  hadolint_version:
+    description: Specific hadolint version to install
+    required: false
+    default: v2.12.0
+  config-file:
+    description: Path to .hadolint.yaml config file (optional)
+    required: false
+    default: ''
+  dockerfile-path:
+    description: Relative path to a Dockerfile to lint (optional, auto-detects common locations if empty)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Checkout repository
+      if: ${{ inputs.checkout_code == 'true' }}
+      uses: EED-Solutions/eed_composite_actions/.github/actions/checkout_code@main
+      with:
+        submodules: recursive
+    - name: Install hadolint
+      if: ${{ inputs.install_hadolint == 'true' }}
+      shell: bash
+      run: |
+        curl -fsSL "https://github.com/hadolint/hadolint/releases/download/${{ inputs.hadolint_version }}/hadolint-linux-x86_64" -o /usr/local/bin/hadolint
+        chmod +x /usr/local/bin/hadolint
+    - name: Run hadolint
+      shell: bash
+      run: |
+        ARGS=""
+        if [ -n "${{ inputs.config-file }}" ]; then
+          ARGS="--config ${{ inputs.config-file }}"
+        fi
+        if [ -n "${{ inputs.dockerfile-path }}" ]; then
+          # Explicit path provided
+          hadolint $ARGS --format github "${{ inputs.dockerfile-path }}"
+        elif [ -f "Dockerfile" ]; then
+          # Common location: Dockerfile in root
+          hadolint $ARGS --format github Dockerfile
+        elif [ -f ".devcontainer/Dockerfile" ]; then
+          # Common location: .devcontainer/Dockerfile
+          hadolint $ARGS --format github .devcontainer/Dockerfile
+        else
+          echo "No Dockerfile found. Provide dockerfile-path input."
+          exit 1
+        fi
