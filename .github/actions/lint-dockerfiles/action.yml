@@ -17,6 +17,10 @@ inputs:
     description: Path to .hadolint.yaml config file (optional)
     required: false
     default: ''
+  dockerfile-path:
+    description: Relative path to a Dockerfile to lint (optional, auto-detects common locations if empty)
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -38,4 +42,16 @@ runs:
         if [ -n "${{ inputs.config-file }}" ]; then
           ARGS="--config ${{ inputs.config-file }}"
         fi
-        hadolint $ARGS --format github **/Dockerfile** .devcontainer/*.Dockerfile 2>/dev/null || hadolint $ARGS --format github .devcontainer/Dockerfile .devcontainer/open-webui.Dockerfile
+        if [ -n "${{ inputs.dockerfile-path }}" ]; then
+          # Explicit path provided
+          hadolint $ARGS --format github "${{ inputs.dockerfile-path }}"
+        elif [ -f "Dockerfile" ]; then
+          # Common location: Dockerfile in root
+          hadolint $ARGS --format github Dockerfile
+        elif [ -f ".devcontainer/Dockerfile" ]; then
+          # Common location: .devcontainer/Dockerfile
+          hadolint $ARGS --format github .devcontainer/Dockerfile
+        else
+          echo "No Dockerfile found. Provide dockerfile-path input."
+          exit 1
+        fi
