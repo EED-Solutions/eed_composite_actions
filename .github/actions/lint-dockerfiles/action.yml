@@ -26,31 +26,31 @@ runs:
   steps:
     - name: Checkout repository
       if: ${{ inputs.checkout_code == 'true' }}
-      uses: EED-Solutions/eed_composite_actions/.github/actions/checkout_code@main
+      uses: actions/checkout@v6
       with:
         submodules: recursive
     - name: Install hadolint
       if: ${{ inputs.install_hadolint == 'true' }}
       shell: bash
       run: |
+        set -x
         curl -fsSL "https://github.com/hadolint/hadolint/releases/download/${{ inputs.hadolint_version }}/hadolint-linux-x86_64" -o /usr/local/bin/hadolint
         chmod +x /usr/local/bin/hadolint
+        hadolint --version
     - name: Run hadolint
       shell: bash
       run: |
+        set -x
         ARGS=""
         if [ -n "${{ inputs.config-file }}" ]; then
           ARGS="--config ${{ inputs.config-file }}"
         fi
         if [ -n "${{ inputs.dockerfile-path }}" ]; then
-          # Explicit path provided
-          hadolint $ARGS --format github "${{ inputs.dockerfile-path }}"
+          hadolint $ARGS "${{ inputs.dockerfile-path }}"
         elif [ -f "Dockerfile" ]; then
-          # Common location: Dockerfile in root
-          hadolint $ARGS --format github Dockerfile
+          hadolint $ARGS Dockerfile
         elif [ -f ".devcontainer/Dockerfile" ]; then
-          # Common location: .devcontainer/Dockerfile
-          hadolint $ARGS --format github .devcontainer/Dockerfile
+          hadolint $ARGS .devcontainer/Dockerfile
         else
           echo "No Dockerfile found. Provide dockerfile-path input."
           exit 1
