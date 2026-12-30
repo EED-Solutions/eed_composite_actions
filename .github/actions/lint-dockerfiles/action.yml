@@ -46,11 +46,11 @@ runs:
           ARGS="--config ${{ inputs.config-file }}"
         fi
         if [ -n "${{ inputs.dockerfile-path }}" ]; then
-          hadolint $ARGS --format github "${{ inputs.dockerfile-path }}"
+          hadolint $ARGS --format gcc "${{ inputs.dockerfile-path }}"
         elif [ -f "Dockerfile" ]; then
-          hadolint $ARGS --format github Dockerfile
+          hadolint $ARGS --format gcc Dockerfile
         elif [ -f ".devcontainer/Dockerfile" ]; then
-          hadolint $ARGS --format github .devcontainer/Dockerfile
+          hadolint $ARGS --format gcc .devcontainer/Dockerfile
         else
           echo "No Dockerfile found. Provide dockerfile-path input."
           exit 1
